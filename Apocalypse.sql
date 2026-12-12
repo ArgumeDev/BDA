@@ -1,4 +1,3 @@
-
 CREATE SCHEMA IF NOT EXISTS apocalypse;
 
 SET search_path TO apocalypse, public;
@@ -72,6 +71,7 @@ CREATE TABLE habitante (
 	nombreHabitante nombreH,
 	edad INTEGER CHECK (edad BETWEEN 0 AND 120),
 	ocupacion VARCHAR(80),
+	UsuarioId INTEGER NOT NULL REFERENCES usuario(IdUsuario),
 	estado VARCHAR(20) NOT NULL DEFAULT 'Activo'
 		CHECK (estado IN ('Activo', 'Enfermo', 'Fallecido', 'Expulsado')),
 	fecha_ingreso DATE NOT NULL DEFAULT CURRENT_DATE

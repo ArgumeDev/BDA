@@ -68,34 +68,69 @@ ON CONFLICT (nombreRefugio) DO NOTHING;
 
 
 -- 3. HABITANTES: 2,000
--- Se insertan 50 habitantes por cada refugio SIM_.
+-- 50 habitantes por cada refugio SIM_.
+-- Cada habitante queda asociado a un usuario SIM_.
+
+WITH usuarios AS (
+    SELECT
+        IdUsuario,
+        ROW_NUMBER() OVER (ORDER BY IdUsuario) AS rn
+    FROM usuario
+    WHERE NombreUsuario LIKE 'SIM_usuario_%'
+),
+habitantes_generados AS (
+    SELECT
+        r.IdRefugio,
+        u.IdUsuario,
+        h.n,
+        ROW(
+            (ARRAY['Alex', 'Sofia', 'Mateo', 'Valeria', 'Diego',
+                   'Camila', 'Daniel', 'Lucia', 'Leo', 'Elena'])[(h.n % 10) + 1],
+            (ARRAY['Garcia', 'Hernandez', 'Lopez', 'Martinez', 'Perez',
+                   'Sanchez', 'Ramirez', 'Torres', 'Flores', 'Rivera'])[((h.n * 3) % 10) + 1],
+            (ARRAY['Cruz', 'Morales', 'Ortiz', 'Reyes', 'Castillo',
+                   'Vargas', 'Jimenez', 'Mendoza', 'Ruiz', 'Aguilar'])[((h.n * 7) % 10) + 1]
+        )::nombreH AS nombre,
+        1 + ((h.n * 17 + r.IdRefugio) % 85) AS edad,
+        (ARRAY['Medico', 'Ingeniero', 'Agricultor', 'Mecanico',
+               'Docente', 'Cocinero', 'Tecnico', 'Explorador',
+               'Guardia', 'Sin ocupacion'])[((h.n + r.IdRefugio) % 10) + 1] AS ocupacion,
+        CASE
+            WHEN h.n % 37 = 0 THEN 'Fallecido'
+            WHEN h.n % 23 = 0 THEN 'Enfermo'
+            WHEN h.n % 41 = 0 THEN 'Expulsado'
+            ELSE 'Activo'
+        END AS estado,
+        CURRENT_DATE - ((h.n * 5 + r.IdRefugio) % 900) AS fecha_ingreso
+    FROM refugio r
+    CROSS JOIN generate_series(1, 50) AS h(n)
+    JOIN usuarios u ON u.rn = h.n
+    WHERE r.nombreRefugio LIKE 'SIM_Refugio_%'
+)
 INSERT INTO habitante (
-    RefugioId, nombreHabitante, edad, ocupacion, estado, fecha_ingreso
+    RefugioId,
+    nombreHabitante,
+    edad,
+    ocupacion,
+    UsuarioId,
+    estado,
+    fecha_ingreso
 )
 SELECT
-    r.IdRefugio,
-    ROW(
-        (ARRAY['Alex', 'Sofia', 'Mateo', 'Valeria', 'Diego',
-               'Camila', 'Daniel', 'Lucia', 'Leo', 'Elena'])[(h.n % 10) + 1],
-        (ARRAY['Garcia', 'Hernandez', 'Lopez', 'Martinez', 'Perez',
-               'Sanchez', 'Ramirez', 'Torres', 'Flores', 'Rivera'])[((h.n * 3) % 10) + 1],
-        (ARRAY['Cruz', 'Morales', 'Ortiz', 'Reyes', 'Castillo',
-               'Vargas', 'Jimenez', 'Mendoza', 'Ruiz', 'Aguilar'])[((h.n * 7) % 10) + 1]
-    )::nombreh,
-    1 + ((h.n * 17 + r.IdRefugio) % 85),
-    (ARRAY['Medico', 'Ingeniero', 'Agricultor', 'Mecanico',
-           'Docente', 'Cocinero', 'Tecnico', 'Explorador',
-           'Guardia', 'Sin ocupacion'])[((h.n + r.IdRefugio) % 10) + 1],
-    CASE
-        WHEN h.n % 37 = 0 THEN 'Fallecido'
-        WHEN h.n % 23 = 0 THEN 'Enfermo'
-        WHEN h.n % 41 = 0 THEN 'Expulsado'
-        ELSE 'Activo'
-    END,
-    CURRENT_DATE - ((h.n * 5 + r.IdRefugio) % 900)
-FROM refugio r
-CROSS JOIN generate_series(1, 50) AS h(n)
-WHERE r.nombreRefugio LIKE 'SIM_Refugio_%';
+    hg.IdRefugio,
+    hg.nombre,
+    hg.edad,
+    hg.ocupacion,
+    hg.IdUsuario,
+    hg.estado,
+    hg.fecha_ingreso
+FROM habitantes_generados hg
+WHERE NOT EXISTS (
+    SELECT 1
+    FROM habitante existente
+    WHERE existente.RefugioId = hg.IdRefugio
+      AND existente.UsuarioId = hg.IdUsuario
+);
 
 
 -- 4. RECURSOS: 100

@@ -1,14 +1,36 @@
+
+CREATE SCHEMA IF NOT EXISTS apocalypse;
+
+SET search_path TO apocalypse, public;
+SELECT current_database(), current_schema();
+
+
+DROP TABLE IF EXISTS
+    MovInventario,
+    inventario,
+    habitante,
+    recurso,
+    refugio,
+    usuario
+CASCADE;
+
+DROP TYPE IF EXISTS nombreU CASCADE;
+DROP TYPE IF EXISTS nombreH CASCADE;
+DROP TYPE IF EXISTS coord CASCADE;
+
+
+SELECT current_database(), current_schema();
+
 create type coord as (
 	latitud NUMERIC(9,6),
 	longitud NUMERIC(9,6)
 );
 
-create type nombreU as (
-	nombre varchar,
-	appat varchar,
-	apmat varchar
+CREATE TYPE nombreH AS (
+    nombre VARCHAR,
+    appat VARCHAR,
+    apmat VARCHAR
 );
-
 
 -- 1. USUARIOS Y ROLES
 
@@ -45,9 +67,9 @@ CREATE TABLE refugio (
 -- 3. HABITANTES
 
 CREATE TABLE habitante (
-	IdHabitante SERIAL PRIMARY KEY,
+	IdHabitnte SERIAL PRIMARY KEY,
 	RefugioId INTEGER NOT NULL REFERENCES refugio(IdRefugio),
-	nombreHabitante nombre,
+	nombreHabitante nombreH,
 	edad INTEGER CHECK (edad BETWEEN 0 AND 120),
 	ocupacion VARCHAR(80),
 	estado VARCHAR(20) NOT NULL DEFAULT 'Activo'
@@ -56,7 +78,7 @@ CREATE TABLE habitante (
 );
 
 CREATE INDEX idx_habitante_refugio
-ON habitante(IdRefugio);
+ON habitante(RefugioId);
 
 
 -- 4. RECURSOS

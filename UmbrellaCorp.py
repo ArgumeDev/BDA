@@ -1,27 +1,42 @@
 
-# Importar librerias
 import streamlit as st
 import pandas as pd
 import psycopg2
 
-# Conexion a PostgreSQL
+#Conexion a PostgreSQL
 conexion = psycopg2.connect(
     host="localhost",
     port="5432",
     database="apocalypse",
     user="postgres",
-    password="1234"
+    password="1234",
+    options="-c search_path=apocalypse,public"
 )
 
-# Funcion para consultar datos
+usuario = []
+
+# Funcion para consultar datos, R
 def consultar(sql, parametros=None):
     cursor = conexion.cursor()
     try:
         cursor.execute(sql, parametros)
-        datos = cursor.fetchall()
+        datos = cursor.fetchall()   
         return datos
     finally:
         cursor.close()
+
+def Cud(sqlsen,parametros=None):#el CUD
+    cursor=conexion.cursor()
+    try: 
+        cursor.execute(sqlsen, parametros) 
+        conexion.commit() 
+    except Exception: 
+        conexion.rollback() 
+        raise
+
+    finally:
+        cursor.close()
+
 
 
 # Configuracion de la pagina
@@ -30,6 +45,39 @@ st.set_page_config(
     layout="wide",
     initial_sidebar_state="expanded"
 )
+
+def ventana():
+    st.title("Acceso a APOCALYPSE")
+    st.write("Ingresa tu usuario y tu contraseña")
+    nombre = st.text_input("usuario:")
+    contraseña = st.text_input("contraseña")
+    if st.button("Entrar"):
+        if (contraseña !="" and nombre != ""):  
+            usuario=consultar("""select * from usuario u where u.nombreusuario = %s and contraseña=%s""",(nombre,contraseña))
+
+            if usuario:
+                st.session_state.idusuario = usuario[0][0]
+                st.session_state.nombre = nombre
+                st.session_state.rol = usuario[0][2]
+                st.rerun()
+
+            else:
+                st.error("Usuario no encontrado")
+        else:
+            st.error("por favor, llene todos los campos")
+    st.stop()
+    
+if "nombre" not in st.session_state:
+    ventana()
+ 
+
+if "nombre" in st.session_state:
+    st.write("Página principal")
+    st.write("Hola!, ", st.session_state.nombre)
+    st.write("Nivel de seguridad:", st.session_state.rol)
+
+
+st.subheader("")
 
 # Titulo principal
 st.title("APOCALYPSE")
@@ -119,9 +167,8 @@ elif opcion == "Usuarios":
     st.dataframe(df, use_container_width=True)
 
 
-# REFUGIOS
+#REFUGIOS
 elif opcion == "Refugios":
-
     st.header("Gestion de refugios")
 
     datos = consultar("""
@@ -191,7 +238,7 @@ elif opcion == "Habitantes":
     st.dataframe(df, use_container_width=True)
 
 
-# RECURSOS
+#RECURSOS
 elif opcion == "Recursos":
 
     st.header("Catalogo de recursos")

@@ -1,21 +1,19 @@
 -- ============================================================
--- APOCALYPSE: DATASET SINTETICO GRANDE
+-- APOCALYPSE: DATASET SINTETICO GRANDE/OBTENIDO GRACIAS A LA IA
 -- 50 usuarios, 40 refugios, 2,000 habitantes,
 -- 100 recursos, 4,000 registros de inventario y 20,000 movimientos.
 --
--- Requisitos:
---   1) Ejecutar primero el esquema de APOCALYPSE.
---   2) Las tablas y tipos deben existir en el esquema apocalypse.
---   3) Este script NO borra datos existentes.
---
+
 -- Los registros usan el prefijo SIM_ para identificarlos.
 -- Puede ejecutarse más de una vez sin duplicar usuarios,
 -- refugios ni recursos; habitantes, inventarios y movimientos
 -- se generan para los registros SIM_ existentes.
 -- ============================================================
+ROLLBACK;
+SET search_path TO apocalypse, public;
+
 
 BEGIN;
-SET search_path TO apocalypse, public;
 
 -- 1. USUARIOS: 50
 INSERT INTO usuario (NombreUsuario, Contraseña, rol, activo, FechaCreacion)
@@ -23,9 +21,9 @@ SELECT
     'SIM_usuario_' || LPAD(n::text, 3, '0'),
     'HASH_DE_PRUEBA_NO_USAR_EN_PRODUCCION_' || n,
     CASE
-        WHEN n <= 5 THEN 'ADMIN'
-        WHEN n <= 20 THEN 'GESTOR'
-        ELSE 'CONSULTOR'
+        WHEN n <= 5 THEN 'Administrador'
+        WHEN n <= 20 THEN 'Gestor'
+        ELSE 'Usuario'
     END,
     (n % 12 <> 0),
     CURRENT_TIMESTAMP - (n || ' days')::interval
@@ -58,10 +56,10 @@ SELECT
     )::coord,
     40 + ((n * 37) % 261),
     CASE
-        WHEN n % 17 = 0 THEN 'DESTRUIDO'
-        WHEN n % 11 = 0 THEN 'ABANDONADO'
-        WHEN n % 7 = 0 THEN 'DANADO'
-        ELSE 'ACTIVO'
+        WHEN n % 17 = 0 THEN 'Destruido'
+        WHEN n % 11 = 0 THEN 'Abandonado'
+        WHEN n % 7 = 0 THEN 'Dañando'
+        ELSE 'Activo'
     END,
     CURRENT_DATE - ((n * 13) % 1500),
     CURRENT_TIMESTAMP - (n || ' days')::interval
@@ -83,16 +81,16 @@ SELECT
                'Sanchez', 'Ramirez', 'Torres', 'Flores', 'Rivera'])[((h.n * 3) % 10) + 1],
         (ARRAY['Cruz', 'Morales', 'Ortiz', 'Reyes', 'Castillo',
                'Vargas', 'Jimenez', 'Mendoza', 'Ruiz', 'Aguilar'])[((h.n * 7) % 10) + 1]
-    )::nombre,
+    )::nombreh,
     1 + ((h.n * 17 + r.IdRefugio) % 85),
     (ARRAY['Medico', 'Ingeniero', 'Agricultor', 'Mecanico',
            'Docente', 'Cocinero', 'Tecnico', 'Explorador',
            'Guardia', 'Sin ocupacion'])[((h.n + r.IdRefugio) % 10) + 1],
     CASE
-        WHEN h.n % 37 = 0 THEN 'FALLECIDO'
-        WHEN h.n % 23 = 0 THEN 'ENFERMO'
-        WHEN h.n % 41 = 0 THEN 'EXPULSADO'
-        ELSE 'ACTIVO'
+        WHEN h.n % 37 = 0 THEN 'Fallecido'
+        WHEN h.n % 23 = 0 THEN 'Enfermo'
+        WHEN h.n % 41 = 0 THEN 'Expulsado'
+        ELSE 'Activo'
     END,
     CURRENT_DATE - ((h.n * 5 + r.IdRefugio) % 900)
 FROM refugio r
@@ -162,7 +160,7 @@ INSERT INTO MovInventario (
 SELECT
     i.IdInventario,
     u.IdUsuario,
-    CASE WHEN g.n % 2 = 0 THEN 'ENTRADA' ELSE 'SALIDA' END,
+    CASE WHEN g.n % 2 = 0 THEN 'Entrada' ELSE 'Salida' END,
     (1 + (g.n % 75))::numeric(12,2),
     CASE (g.n % 6)
         WHEN 0 THEN 'Reabastecimiento de suministros'

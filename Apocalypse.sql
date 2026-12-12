@@ -67,7 +67,7 @@ CREATE TABLE refugio (
 -- 3. HABITANTES
 
 CREATE TABLE habitante (
-	IdHabitnte SERIAL PRIMARY KEY,
+	IdHabitante SERIAL PRIMARY KEY,
 	RefugioId INTEGER NOT NULL REFERENCES refugio(IdRefugio),
 	nombreHabitante nombreH,
 	edad INTEGER CHECK (edad BETWEEN 0 AND 120),
@@ -99,8 +99,8 @@ CREATE TABLE inventario (
 	IdInventario SERIAL PRIMARY KEY,
 	RefugioId INTEGER NOT NULL REFERENCES refugio(IdRefugio),
 	RecursoId INTEGER NOT NULL REFERENCES recurso(IdRecurso),
-	cantidad NUMERIC(12,2) NOT NULL DEFAULT 0 CHECK (cantidad >= 0),
-	cantidadMin NUMERIC(12,2) NOT NULL DEFAULT 0
+	cantidad INTEGER  NOT NULL DEFAULT 0 CHECK (cantidad >= 0),
+	cantidadMin INTEGER  NOT NULL DEFAULT 0
 		CHECK (cantidadMin >= 0),
 	UltimaActu TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
 
@@ -118,7 +118,7 @@ CREATE TABLE MovInventario (
 	InventarioId INTEGER NOT NULL REFERENCES inventario(IdInventario),
 	UsuarioId INTEGER REFERENCES usuario(IdUsuario),
 	tipo VARCHAR(10) NOT NULL CHECK (tipo IN ('Entrada', 'Salida')),
-	cantidad NUMERIC(12,2) NOT NULL CHECK (cantidad > 0),
+	cantidad integer NOT NULL CHECK (cantidad > 0),
 	motivo TEXT NOT NULL,
 	fecha TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
